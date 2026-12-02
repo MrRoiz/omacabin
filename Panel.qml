@@ -39,7 +39,25 @@ Panel {
     readonly property color muted: Commons.Color.muted
     readonly property color dim: Qt.darker(foreground, 1.55)
     readonly property string fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+
+    // From the theme's colors.toml; the shell itself only passes the colours above.
+    readonly property color success: themeColors.pick("green", accent)
+    readonly property color warning: themeColors.pick("yellow", urgent)
+    readonly property color memory: themeColors.pick("cyan", Qt.lighter(accent, 1.3))
+
+    // Cards, controls and tinted states, derived so any theme keeps its contrast.
+    readonly property color surface: Util.alpha(foreground, 0.035)
+    readonly property color surfaceCursor: Util.alpha(accent, 0.07)
+    readonly property color inset: Util.alpha(Commons.Color.background, 0.7)
+    readonly property color line: Util.alpha(foreground, 0.1)
+    readonly property color controlLine: Util.alpha(foreground, 0.18)
+    readonly property color accentSoft: Util.alpha(accent, 0.15)
+    readonly property color urgentSoft: Util.alpha(urgent, 0.1)
+    readonly property color urgentLine: Util.alpha(urgent, 0.45)
+    readonly property color onAccent: Commons.Color.background
   }
+
+  ThemePalette { id: themeColors }
 
   // The bar fits every glyph into one small square, which leaves the wide whale
   // short next to its neighbours, so Cabin draws it this much larger.
@@ -262,29 +280,26 @@ Panel {
             width: flick.width
             spacing: Style.space(16)
 
-            PanelHero {
+            Hero {
               Layout.fillWidth: true
               visible: root.detailId === ""
+              theme: root.theme
               title: "Docker"
               meta: root.heroMeta()
-              foreground: root.theme.foreground
-              fontFamily: root.theme.fontFamily
-              iconOpacity: root.isDaemonOk ? 1 : 0.5
-              iconComponent: Component {
-                PlainText { theme: root.theme; text: "\uf308"; color: root.isDaemonOk ? root.theme.accent : root.theme.dim; font.pixelSize: Style.font.display }
-              }
-              trailingControl: Component {
-                Button {
-                  visible: root.currentTab === "containers" && root.runningCount > 0
-                  iconText: "\uf04d"
-                  text: translations.t("confirm.stopAllButton")
-                  bordered: true
-                  foreground: root.theme.urgent
-                  accent: root.theme.urgent
-                  fontFamily: root.theme.fontFamily
-                  fontSize: Style.font.bodySmall
-                  onClicked: root.confirmStopAll()
-                }
+              metaColor: root.isDaemonUnreachable ? root.theme.urgent : root.theme.dim
+              isActive: root.isDaemonOk
+
+              TintedButton {
+                visible: root.currentTab === "containers" && root.runningCount > 0
+                iconText: "\uf04d"
+                text: translations.t("confirm.stopAllButton")
+                foreground: root.theme.urgent
+                accent: root.theme.urgent
+                fill: root.theme.urgentSoft
+                borderColor: root.theme.urgentLine
+                fontFamily: root.theme.fontFamily
+                fontSize: Style.font.bodySmall
+                onClicked: root.confirmStopAll()
               }
             }
 

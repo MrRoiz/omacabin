@@ -33,7 +33,7 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     implicitHeight: Style.space(4)
-    radius: height / 2
+    radius: Style.cornerRadius
     color: Util.alpha(root.theme ? root.theme.foreground : "white", 0.12)
 
     Rectangle {

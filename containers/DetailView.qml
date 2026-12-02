@@ -88,14 +88,14 @@ ColumnLayout {
       visible: root.container !== null && root.container.health !== ""
       implicitWidth: healthLabel.implicitWidth + Style.space(18)
       implicitHeight: healthLabel.implicitHeight + Style.space(8)
-      radius: height / 2
+      radius: Style.cornerRadius
       color: Util.alpha(healthLabel.color, 0.15)
       PlainText {
         id: healthLabel
         anchors.centerIn: parent
         theme: root.theme
         text: root.container ? root.container.health : ""
-        color: root.container && root.container.health === "unhealthy" ? root.theme.urgent : root.theme.accent
+        color: root.container && root.container.health === "unhealthy" ? root.theme.urgent : root.theme.success
         font.pixelSize: Style.font.caption
         font.bold: true
       }
@@ -106,7 +106,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    PanelSectionHeader { text: root.strings.t("detail.usage"); foreground: root.theme.foreground; fontFamily: root.theme.fontFamily }
+    SectionLabel { theme: root.theme; text: root.strings.t("detail.usage") }
     Item { Layout.fillWidth: true }
     PlainText { theme: root.theme; isDim: true; text: root.strings.t("detail.live").arg(root.service ? root.service.statsIntervalSec : 0); font.pixelSize: Style.font.caption }
   }
@@ -179,7 +179,7 @@ ColumnLayout {
         label: root.strings.t("detail.memory")
         value: root.hasSample ? root.strings.t("detail.memoryOf").arg(Model.formatBytes(root.sample.memBytes)).arg(Model.formatBytes(root.sample.memLimitBytes)) : "—"
         fraction: root.hasSample && root.sample.memLimitBytes > 0 ? root.sample.memBytes / root.sample.memLimitBytes : 0
-        barColor: Qt.lighter(root.theme.accent, 1.3)
+        barColor: root.theme.memory
       }
     }
   }
@@ -187,6 +187,7 @@ ColumnLayout {
   GridLayout {
     Layout.fillWidth: true
     columns: 3
+    uniformCellWidths: true
     columnSpacing: Style.space(8)
 
     SmallTile { theme: root.theme; label: root.strings.t("detail.network"); first: root.hasSample ? "↓ " + Model.formatBytes(root.sample.netIn) : "—"; second: root.hasSample ? "↑ " + Model.formatBytes(root.sample.netOut) : "" }
@@ -198,7 +199,7 @@ ColumnLayout {
 
   // Details ----------------------------------------------------------------------
 
-  PanelSectionHeader { text: root.strings.t("detail.details"); foreground: root.theme.foreground; fontFamily: root.theme.fontFamily }
+  SectionLabel { theme: root.theme; text: root.strings.t("detail.details") }
 
   GridLayout {
     Layout.fillWidth: true
@@ -242,11 +243,10 @@ ColumnLayout {
     }
   }
 
-  PanelSectionHeader {
+  SectionLabel {
+    theme: root.theme
     visible: root.container !== null && root.container.ports.length > 0
     text: root.strings.t("detail.ports")
-    foreground: root.theme.foreground
-    fontFamily: root.theme.fontFamily
   }
 
   Repeater {
@@ -259,11 +259,10 @@ ColumnLayout {
     }
   }
 
-  PanelSectionHeader {
+  SectionLabel {
+    theme: root.theme
     visible: root.container !== null && root.container.mounts.length > 0
     text: root.strings.t("detail.mounts")
-    foreground: root.theme.foreground
-    fontFamily: root.theme.fontFamily
   }
 
   Repeater {
@@ -294,15 +293,16 @@ ColumnLayout {
       onClicked: root.service.openLogs(root.containerId)
     }
 
-    Button {
+    TintedButton {
       Layout.fillWidth: true
       enabled: !root.isStopping
       iconText: root.isStopping ? "\uf110" : "\uf04d"
       iconSpinning: root.isStopping
       text: root.isStopping ? root.strings.t("containers.stopping") : root.strings.t("detail.stop")
-      bordered: true
       foreground: root.theme.urgent
       accent: root.theme.urgent
+      fill: root.theme.urgentSoft
+      borderColor: root.theme.urgentLine
       fontFamily: root.theme.fontFamily
       onClicked: root.remove()
     }

@@ -64,10 +64,9 @@ ColumnLayout {
   spacing: Style.space(10)
   opacity: isDisabled ? 0.45 : 1
 
-  PanelSectionHeader {
+  SectionLabel {
+    theme: root.theme
     text: root.strings.t("quickRun.label")
-    foreground: root.theme.foreground
-    fontFamily: root.theme.fontFamily
   }
 
   TextField {
@@ -181,18 +180,18 @@ ColumnLayout {
     text: root.error
   }
 
-  Button {
+  TintedButton {
     Layout.fillWidth: true
     enabled: !root.isBusy && !root.isDisabled && root.query !== ""
-    selected: !root.isBusy
-    bordered: true
+    fill: root.isBusy ? root.theme.accentSoft : root.theme.accent
+    borderColor: fill
     iconText: root.isBusy ? "\uf110" : (root.needsDownload ? "\uf019" : "\uf04b")
     iconSpinning: root.isBusy
     text: root.isPulling ? root.strings.t("quickRun.downloading")
         : root.isStarting ? root.strings.t("quickRun.starting")
         : root.needsDownload ? root.strings.t("quickRun.downloadAndRun")
         : root.strings.t("quickRun.run")
-    foreground: root.theme.foreground
+    foreground: root.isBusy ? root.theme.accent : root.theme.onAccent
     accent: root.theme.accent
     fontFamily: root.theme.fontFamily
     onClicked: root.submit()

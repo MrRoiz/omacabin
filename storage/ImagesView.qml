@@ -136,12 +136,13 @@ ColumnLayout {
       PlainText { theme: root.theme; isDim: true; Layout.fillWidth: true; text: root.strings.t("images.danglingNote"); font.pixelSize: Style.font.caption }
     }
 
-    Button {
+    TintedButton {
       iconText: "\uf1f8"
       text: root.strings.t("images.cleanUp")
-      bordered: true
       foreground: root.theme.urgent
       accent: root.theme.urgent
+      fill: root.theme.urgentSoft
+      borderColor: root.theme.urgentLine
       fontFamily: root.theme.fontFamily
       fontSize: Style.font.bodySmall
       onClicked: root.confirmCleanUp()

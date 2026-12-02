@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
+import "components"
 
 Rectangle {
   id: root
@@ -16,9 +17,9 @@ Rectangle {
 
   implicitHeight: row.implicitHeight + Style.space(6)
   radius: Style.cornerRadius
-  color: Util.alpha(theme ? theme.foreground : "white", 0.04)
+  color: theme.inset
   border.width: 1
-  border.color: Util.alpha(theme ? theme.foreground : "white", 0.1)
+  border.color: theme.line
 
   RowLayout {
     id: row
@@ -28,12 +29,13 @@ Rectangle {
 
     Repeater {
       model: root.tabs
-      Button {
+      TintedButton {
         required property var modelData
+        readonly property bool isCurrent: modelData.value === root.current
         Layout.fillWidth: true
         text: modelData.label
-        selected: modelData.value === root.current
-        foreground: root.theme.foreground
+        fill: isCurrent ? root.theme.accentSoft : "transparent"
+        foreground: isCurrent ? root.theme.accent : root.theme.foreground
         accent: root.theme.accent
         fontFamily: root.theme.fontFamily
         fontSize: Style.font.bodySmall

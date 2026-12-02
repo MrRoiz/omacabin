@@ -27,6 +27,8 @@ CursorSurface {
 
   foreground: theme.foreground
   accent: theme.accent
+  color: hasCursor ? theme.surfaceCursor : "transparent"
+  borderSpec: Border.flat(hasCursor ? theme.accent : theme.line, 1)
   implicitHeight: row.implicitHeight + Style.space(24)
 
   MouseArea {
@@ -68,7 +70,7 @@ CursorSurface {
           visible: root.tag !== ""
           implicitWidth: tagLabel.implicitWidth + Style.space(12)
           implicitHeight: tagLabel.implicitHeight + Style.space(4)
-          radius: Style.space(5)
+          radius: Style.cornerRadius
           color: Util.alpha(root.theme.foreground, 0.1)
           PlainText {
             id: tagLabel
@@ -92,7 +94,7 @@ CursorSurface {
           theme: root.theme
           Layout.fillWidth: true
           text: root.usage
-          color: root.isInUse ? root.theme.accent : root.theme.dim
+          color: root.isInUse ? root.theme.success : root.theme.dim
           font.pixelSize: Style.font.bodySmall
         }
       }

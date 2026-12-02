@@ -41,10 +41,9 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Style.space(10)
 
-    PanelSectionHeader {
+    SectionLabel {
+      theme: root.theme
       text: root.label
-      foreground: root.theme.foreground
-      fontFamily: root.theme.fontFamily
     }
 
     PlainText { theme: root.theme; isDim: true; Layout.fillWidth: true; text: root.meta; font.pixelSize: Style.font.caption }

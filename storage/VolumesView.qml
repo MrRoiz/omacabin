@@ -136,12 +136,13 @@ ColumnLayout {
       PlainText { theme: root.theme; isDim: true; Layout.fillWidth: true; text: root.strings.t("volumes.unusedNote"); font.pixelSize: Style.font.caption; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
 
-    Button {
+    TintedButton {
       iconText: "\uf1f8"
       text: root.strings.t("volumes.cleanUp")
-      bordered: true
       foreground: root.theme.urgent
       accent: root.theme.urgent
+      fill: root.theme.urgentSoft
+      borderColor: root.theme.urgentLine
       fontFamily: root.theme.fontFamily
       fontSize: Style.font.bodySmall
       onClicked: root.confirmCleanUp()

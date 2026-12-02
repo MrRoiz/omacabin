@@ -28,6 +28,8 @@ CursorSurface {
 
   foreground: theme.foreground
   accent: theme.accent
+  color: hasCursor ? theme.surfaceCursor : "transparent"
+  borderSpec: Border.flat(hasCursor ? theme.accent : theme.line, 1)
   opacity: isStopping ? 0.6 : 1
   implicitHeight: content.implicitHeight + Style.space(24)
 
@@ -57,7 +59,7 @@ CursorSurface {
         implicitWidth: Style.space(8)
         implicitHeight: Style.space(8)
         radius: width / 2
-        color: root.isStopping ? root.theme.muted : root.theme.accent
+        color: root.isStopping ? root.theme.warning : root.theme.success
       }
 
       ColumnLayout {
@@ -80,7 +82,7 @@ CursorSurface {
             visible: root.container.autoRemove === true
             implicitWidth: rmLabel.implicitWidth + Style.space(12)
             implicitHeight: rmLabel.implicitHeight + Style.space(4)
-            radius: Style.space(5)
+            radius: Style.cornerRadius
             color: Util.alpha(root.theme.accent, 0.15)
             PlainText {
               id: rmLabel
@@ -130,6 +132,7 @@ CursorSurface {
     GridLayout {
       Layout.fillWidth: true
       columns: 2
+      uniformCellWidths: true
       columnSpacing: Style.space(12)
 
       Meter {
@@ -146,7 +149,7 @@ CursorSurface {
         label: "MEM"
         value: root.hasSample ? Model.formatBytes(root.sample.memBytes) : "—"
         fraction: root.memFraction
-        barColor: Qt.lighter(root.theme.accent, 1.3)
+        barColor: root.theme.memory
       }
     }
   }
