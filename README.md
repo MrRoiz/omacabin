@@ -2,6 +2,8 @@
 
 Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar.
 
+![Berth: the Docker panel open from the Omarchy bar](preview.png)
+
 > **Status: in development.** Not yet tested on a live Omarchy shell.
 
 ## Features
@@ -19,6 +21,15 @@ Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar
   what nothing uses.
 - **Filter:** narrow the container list by name or image.
 - **Follows your theme:** every colour comes from the active Omarchy theme.
+
+![The container list and a container's detail view](media/containers.png)
+
+![Quick run: local images autocomplete, others download first](media/quick-run.png)
+
+![The Images and Volumes tabs](media/images-and-volumes.png)
+
+The images are design mock-ups in the Ayu Dark palette; Berth takes its colours
+from your theme.
 
 ## Requirements
 
