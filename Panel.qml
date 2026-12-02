@@ -17,8 +17,8 @@ import "docker/Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "roiz.berth"
-  ipcTarget: "roiz.berth"
+  moduleName: "roiz.cabin"
+  ipcTarget: "roiz.cabin"
   manageIpc: false
 
   readonly property var tabOrder: ["containers", "images", "volumes"]

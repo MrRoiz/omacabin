@@ -1,6 +1,6 @@
 .pragma library
 
-// Pure helpers for Berth: parse docker CLI JSON, validate what goes back into a
+// Pure helpers for Cabin: parse docker CLI JSON, validate what goes back into a
 // docker command, and format values for display. No QML, no I/O, so every
 // function here is covered by tests/model.test.mjs.
 

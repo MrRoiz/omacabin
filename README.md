@@ -1,8 +1,8 @@
-# Berth
+# Cabin
 
 Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar.
 
-![Berth: the Docker panel open from the Omarchy bar](preview.png)
+![Cabin: the Docker panel open from the Omarchy bar](preview.png)
 
 > **Status: in development.** Not yet tested on a live Omarchy shell.
 
@@ -28,27 +28,27 @@ Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar
 
 ![The Images and Volumes tabs](media/images-and-volumes.png)
 
-The images are design mock-ups in the Ayu Dark palette; Berth takes its colours
+The images are design mock-ups in the Ayu Dark palette; Cabin takes its colours
 from your theme.
 
 ## Requirements
 
 - Omarchy with the Omarchy shell (plugins and bar widgets).
 - Docker installed, with the daemon running (`sudo systemctl enable --now docker`).
-- Your user in the `docker` group, so Berth can use the Docker socket without
+- Your user in the `docker` group, so Cabin can use the Docker socket without
   `sudo` (`sudo usermod -aG docker $USER`, then log out and back in).
 - A Nerd Font for the icons. Omarchy's default, JetBrainsMono Nerd Font, works.
 
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/MrRoiz/berth --enable
+omarchy plugin add https://github.com/MrRoiz/cabin --enable
 ```
 
-Berth lands in the right section of the bar. To place it elsewhere:
+Cabin lands in the right section of the bar. To place it elsewhere:
 
 ```bash
-omarchy bar move roiz.berth --section right
+omarchy bar move roiz.cabin --section right
 ```
 
 ## Usage
@@ -69,12 +69,12 @@ Click the icon to open the panel; right-click refreshes it. In the panel:
 | `Esc` | Back, or close the panel |
 
 You can toggle the panel from a keybinding with
-`omarchy-shell roiz.berth toggle`.
+`omarchy-shell roiz.cabin toggle`.
 
 ## Remove
 
 ```bash
-omarchy plugin remove roiz.berth
+omarchy plugin remove roiz.cabin
 ```
 
 ## Settings
@@ -91,5 +91,5 @@ Run the model tests with `node --test tests/`.
 
 [MIT](LICENSE).
 
-Docker is a trademark of Docker, Inc. Berth is an independent project and is
+Docker is a trademark of Docker, Inc. Cabin is an independent project and is
 not affiliated with or endorsed by Docker, Inc.
