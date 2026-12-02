@@ -76,11 +76,6 @@ is open; stats are not sampled while it is closed.
 
 Run the model tests with `node --test tests/`.
 
-## Design
-
-The panel design lives in [`design/`](design/). See its README to regenerate
-it.
-
 ## License
 
 [MIT](LICENSE).
