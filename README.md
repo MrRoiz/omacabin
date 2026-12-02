@@ -1,36 +1,57 @@
 # Cabin
 
-Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar.
+**Your Docker containers, right in your [Omarchy](https://omarchy.org) bar.**
+
+Cabin puts a small whale next to your clock. It lights up in your theme's
+accent colour while anything runs. Click it to see what Docker is running, what
+each container costs, and what's taking up your disk. You can also start a
+throwaway container or stop everything, all without opening a terminal.
 
 ![Cabin: the Docker panel open from the Omarchy bar](preview.png)
 
-> **Status: in development.** Not yet tested on a live Omarchy shell.
+```bash
+omarchy plugin add https://github.com/MrRoiz/cabin --enable
+```
 
-## Features
+> **Status: early development.** Expect rough edges, and please report them.
 
-- **Running containers:** name, image, uptime, CPU and memory for each. The
-  bar icon takes your theme's accent colour while anything runs, and turns red
-  when Docker can't be reached.
-- **Container detail:** click a row for a live CPU graph, memory against its
-  limit, network and disk I/O, ports, mounts, and its logs.
-- **Stop one or stop all:** one click per container; stopping everything asks
-  first.
-- **Quick run:** type an image to start a throwaway `docker run -d --rm`
-  container. Local images autocomplete, and anything else is pulled from Docker
-  Hub. The container is destroyed once it stops.
-- **Images and volumes:** sizes, which containers use them, and clean-up of
-  what nothing uses.
-- **Filter:** narrow the container list by name or image.
-- **Follows your theme:** every colour comes from the active Omarchy theme.
+## Every container, one click deep
+
+Each running container shows its name, image, uptime, and a live CPU and memory
+bar. Click a row for the full picture: a CPU graph, memory against its limit,
+network and disk I/O, ports, mounts, and a button that opens its logs.
+
+- **Stop one, or stop them all.** Stopping everything asks first.
+- **Filter as you type**, by name or image.
+- **Keyboard first.** Every action has a key, listed along the bottom of the
+  panel.
 
 ![The container list and a container's detail view](media/containers.png)
 
-![Quick run: local images autocomplete, others download first](media/quick-run.png)
+## Throwaway containers, two keys away
+
+Press `/` and start typing. Your local images come first, followed by Docker Hub
+results with their star counts. Type a colon (`redis:`) to list the image's
+tags. Anything not on your machine is pulled first, with progress shown. The
+container runs with `--rm`, so it's gone the moment it stops.
+
+![Quick run: local images, Docker Hub results and the running container](media/quick-run.png)
+
+## Know what's eating your disk
+
+The Images and Volumes tabs list everything on your machine, with sizes and the
+containers that use each item. Run any image in one click. Clean up dangling
+images or unused volumes in one go; Cabin won't remove anything a container
+still uses.
 
 ![The Images and Volumes tabs](media/images-and-volumes.png)
 
-The images are design mock-ups in the Ayu Dark palette; Cabin takes its colours
-from your theme.
+## Looks like your desktop
+
+Every colour comes from your active Omarchy theme, and corners follow your
+Hyprland rounding. The bar icon uses your accent colour while containers run,
+the bar's own colour when nothing does, and turns red when Docker can't be
+reached. The images above use the Ayu Dark theme.
 
 ## Requirements
 
@@ -39,6 +60,7 @@ from your theme.
 - Your user in the `docker` group, so Cabin can use the Docker socket without
   `sudo` (`sudo usermod -aG docker $USER`, then log out and back in).
 - A Nerd Font for the icons. Omarchy's default, JetBrainsMono Nerd Font, works.
+- `curl`, to list an image's tags from Docker Hub (Omarchy includes it).
 
 ## Install
 
@@ -69,20 +91,20 @@ Click the icon to open the panel; right-click refreshes it. In the panel:
 | `r` | Refresh |
 | `Esc` | Back, or close the panel |
 
-You can toggle the panel from a keybinding with
+To open the panel from a keybinding, bind it to
 `omarchy-shell roiz.cabin toggle`.
-
-## Remove
-
-```bash
-omarchy plugin remove roiz.cabin
-```
 
 ## Settings
 
 `refreshIntervalSec` (default 10) sets how often the bar icon polls Docker.
 `statsIntervalSec` (default 3) sets how often usage refreshes while the panel
 is open; stats are not sampled while it is closed.
+
+## Remove
+
+```bash
+omarchy plugin remove roiz.cabin
+```
 
 ## Development
 
