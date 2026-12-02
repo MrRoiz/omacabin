@@ -267,13 +267,23 @@ Panel {
 
         Flickable {
           id: flick
+          // The thin scroll bar sits in the panel's right padding (left when
+          // mirrored), so the content keeps its place and even margins.
+          readonly property real scrollGutter: scrollBar.width + Style.space(4)
           anchors.fill: parent
+          anchors.rightMargin: LayoutMirroring.enabled ? 0 : -scrollGutter
+          anchors.leftMargin: LayoutMirroring.enabled ? -scrollGutter : 0
           contentWidth: width
           contentHeight: column.implicitHeight
           clip: true
           boundsBehavior: Flickable.StopAtBounds
           interactive: contentHeight > height
-          ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+          ScrollBar.vertical: ScrollBar {
+            id: scrollBar
+            policy: ScrollBar.AsNeeded
+            width: Style.space(4)
+            padding: 0
+          }
 
           // A container's details start at the top, wherever the list was scrolled.
           Connections {
@@ -283,7 +293,8 @@ Panel {
 
           ColumnLayout {
             id: column
-            width: flick.width
+            x: LayoutMirroring.enabled ? flick.scrollGutter : 0
+            width: flick.width - flick.scrollGutter
             spacing: Style.space(16)
 
             Hero {
