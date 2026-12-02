@@ -226,6 +226,9 @@ Panel {
 
   OpticalGlyph {
     anchors.centerIn: button
+    // Center exactly, as the bar's own icons do: snapping to a whole pixel
+    // lifts the 15 px whale half a pixel in the 26 px bar.
+    anchors.alignWhenCentered: false
     width: paintedSize
     height: paintedSize
     text: "\uf308"
