@@ -275,6 +275,12 @@ Panel {
           interactive: contentHeight > height
           ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
+          // A container's details start at the top, wherever the list was scrolled.
+          Connections {
+            target: root
+            function onDetailIdChanged() { if (root.detailId !== "") flick.contentY = 0 }
+          }
+
           ColumnLayout {
             id: column
             width: flick.width
