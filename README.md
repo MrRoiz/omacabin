@@ -8,8 +8,9 @@ Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar
 
 ## Features
 
-- **Running containers:** name, image, uptime, CPU and memory for each, with a
-  count badge on the bar icon.
+- **Running containers:** name, image, uptime, CPU and memory for each. The
+  bar icon takes your theme's accent colour while anything runs, and turns red
+  when Docker can't be reached.
 - **Container detail:** click a row for a live CPU graph, memory against its
   limit, network and disk I/O, ports, mounts, and its logs.
 - **Stop one or stop all:** one click per container; stopping everything asks
@@ -79,7 +80,7 @@ omarchy plugin remove roiz.cabin
 
 ## Settings
 
-`refreshIntervalSec` (default 10) sets how often the bar badge polls Docker.
+`refreshIntervalSec` (default 10) sets how often the bar icon polls Docker.
 `statsIntervalSec` (default 3) sets how often usage refreshes while the panel
 is open; stats are not sampled while it is closed.
 

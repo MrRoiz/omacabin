@@ -41,7 +41,12 @@ Panel {
     readonly property string fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
   }
 
+  // The bar fits every glyph into one small square, which leaves the wide whale
+  // short next to its neighbours, so Cabin draws it this much larger.
+  readonly property real barIconScale: 1.25
+
   readonly property bool isDaemonOk: docker.daemonState === "ok"
+  readonly property bool isDaemonUnreachable: docker.daemonState === "down" || docker.daemonState === "permission"
   readonly property int runningCount: docker.containers.length
   readonly property var tabs: [
     { value: "containers", label: translations.t("tabs.containers") + " " + runningCount },
@@ -78,6 +83,14 @@ Panel {
     if (!isDaemonOk) return heroMeta()
     if (runningCount === 0) return translations.t("hero.nothingRunning")
     return translations.tn("hero.running", runningCount).arg(runningCount)
+  }
+
+  // Red when Docker can't be reached, accent while anything runs or the panel is
+  // open, the bar's own colour otherwise.
+  function iconColor() {
+    if (isDaemonUnreachable) return theme.urgent
+    if (opened || runningCount > 0) return theme.accent
+    return barForeground
   }
 
   // Navigation ------------------------------------------------------------------
@@ -166,9 +179,10 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\uf308"
-    foreground: root.opened ? root.theme.accent : root.barForeground
-    dimmed: !root.isDaemonOk || root.runningCount === 0
+    // An empty icon keeps the slot, hover and clicks; the glyph below draws the whale.
+    iconComponent: Component { Item {} }
+    foreground: root.iconColor()
+    dimmed: docker.daemonState === "missing"
     tooltipText: root.tooltip()
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) docker.refresh()
@@ -176,30 +190,17 @@ Panel {
     }
   }
 
-  // Count badge, or "!" when Docker can't be reached.
-  Rectangle {
-    readonly property bool isError: docker.daemonState === "down" || docker.daemonState === "permission"
-    visible: isError || (root.isDaemonOk && root.runningCount > 0)
-    anchors.horizontalCenter: button.horizontalCenter
-    anchors.horizontalCenterOffset: Style.space(7)
-    anchors.verticalCenter: button.verticalCenter
-    anchors.verticalCenterOffset: -Style.space(6)
-    width: Math.max(height, badgeLabel.implicitWidth + Style.space(6))
-    height: Style.space(13)
-    radius: height / 2
-    color: isError ? root.theme.urgent : root.theme.accent
-    border.width: Math.max(1, Style.space(1.5))
-    border.color: Commons.Color.bar.background
-
-    PlainText {
-      id: badgeLabel
-      anchors.centerIn: parent
-      theme: root.theme
-      text: parent.isError ? "!" : (root.runningCount > 99 ? "99+" : String(root.runningCount))
-      color: Commons.Color.bar.background
-      font.pixelSize: Math.max(8, Style.font.caption - 2)
-      font.bold: true
-    }
+  OpticalGlyph {
+    anchors.centerIn: button
+    width: paintedSize
+    height: paintedSize
+    text: "\uf308"
+    fontFamily: button.fontFamily
+    fontSize: button.fontSize
+    paintedSize: Style.bar.iconSize * root.barIconScale
+    color: root.iconColor()
+    scale: button.pressScale
+    opacity: button.opacity
   }
 
   // Panel -------------------------------------------------------------------------
