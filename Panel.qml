@@ -17,8 +17,8 @@ import "docker/Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "roiz.cabin"
-  ipcTarget: "roiz.cabin"
+  moduleName: "roiz.omacabin"
+  ipcTarget: "roiz.omacabin"
   manageIpc: false
 
   readonly property var tabOrder: ["containers", "images", "volumes"]
@@ -69,7 +69,7 @@ Panel {
   ThemePalette { id: themeColors }
 
   // The bar fits every glyph into one small square, which leaves the wide whale
-  // short next to its neighbours, so Cabin draws it this much larger.
+  // short next to its neighbours, so OmaCabin draws it this much larger.
   readonly property real barIconScale: 1.25
 
   readonly property bool isDaemonOk: docker.daemonState === "ok"

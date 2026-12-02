@@ -1,4 +1,4 @@
-// Pattern: Facade — Service is the only place Cabin runs the docker CLI. Views
+// Pattern: Facade — Service is the only place OmaCabin runs the docker CLI. Views
 // read its properties and call its methods; every command is an argv list, and
 // every id or image passed back to docker is validated in Model.js first.
 // Extend: add a Process and a method here, and a parser in Model.js.

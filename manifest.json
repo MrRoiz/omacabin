@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "roiz.cabin",
-  "name": "Cabin",
+  "id": "roiz.omacabin",
+  "name": "OmaCabin",
   "version": "0.1.0",
   "author": "MrRoiz",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Cabin",
+    "displayName": "OmaCabin",
     "description": "See running Docker containers and their usage, quick-run throwaway containers, and browse images and volumes.",
     "category": "Development",
     "allowMultiple": false,

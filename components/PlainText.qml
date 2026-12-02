@@ -1,5 +1,5 @@
 // Text that never interprets markup: container names, images and docker errors
-// are untrusted, so every label in Cabin goes through this.
+// are untrusted, so every label in OmaCabin goes through this.
 import QtQuick
 import qs.Commons
 

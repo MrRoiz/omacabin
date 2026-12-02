@@ -1,16 +1,16 @@
-# Cabin
+# OmaCabin
 
 **Your Docker containers, right in your [Omarchy](https://omarchy.org) bar.**
 
-Cabin puts a small whale next to your clock. It lights up in your theme's
+OmaCabin puts a small whale next to your clock. It lights up in your theme's
 accent colour while anything runs. Click it to see what Docker is running, what
 each container costs, and what's taking up your disk. You can also start a
 throwaway container or stop everything, all without opening a terminal.
 
-![Cabin: the Docker panel open from the Omarchy bar](preview.png)
+![OmaCabin: the Docker panel open from the Omarchy bar](preview.png)
 
 ```bash
-omarchy plugin add https://github.com/MrRoiz/cabin --enable
+omarchy plugin add https://github.com/MrRoiz/omacabin --enable
 ```
 
 > **Status: early development.** Expect rough edges, and please report them.
@@ -41,7 +41,7 @@ container runs with `--rm`, so it's gone the moment it stops.
 
 The Images and Volumes tabs list everything on your machine, with sizes and the
 containers that use each item. Run any image in one click. Clean up dangling
-images or unused volumes in one go; Cabin won't remove anything a container
+images or unused volumes in one go; OmaCabin won't remove anything a container
 still uses.
 
 ![The Images and Volumes tabs](media/images-and-volumes.png)
@@ -57,7 +57,7 @@ reached. The images above use the Ayu Dark theme.
 
 - Omarchy with the Omarchy shell (plugins and bar widgets).
 - Docker installed, with the daemon running (`sudo systemctl enable --now docker`).
-- Your user in the `docker` group, so Cabin can use the Docker socket without
+- Your user in the `docker` group, so OmaCabin can use the Docker socket without
   `sudo` (`sudo usermod -aG docker $USER`, then log out and back in).
 - A Nerd Font for the icons. Omarchy's default, JetBrainsMono Nerd Font, works.
 - `curl`, to list an image's tags from Docker Hub (Omarchy includes it).
@@ -65,13 +65,13 @@ reached. The images above use the Ayu Dark theme.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/MrRoiz/cabin --enable
+omarchy plugin add https://github.com/MrRoiz/omacabin --enable
 ```
 
-Cabin lands in the right section of the bar. To place it elsewhere:
+OmaCabin lands in the right section of the bar. To place it elsewhere:
 
 ```bash
-omarchy bar move roiz.cabin --section right
+omarchy bar move roiz.omacabin --section right
 ```
 
 ## Usage
@@ -92,7 +92,7 @@ Click the icon to open the panel; right-click refreshes it. In the panel:
 | `Esc` | Back, or close the panel |
 
 To open the panel from a keybinding, bind it to
-`omarchy-shell roiz.cabin toggle`.
+`omarchy-shell roiz.omacabin toggle`.
 
 ## Settings
 
@@ -103,7 +103,7 @@ is open; stats are not sampled while it is closed.
 ## Remove
 
 ```bash
-omarchy plugin remove roiz.cabin
+omarchy plugin remove roiz.omacabin
 ```
 
 ## Development
@@ -114,5 +114,5 @@ Run the model tests with `node --test tests/`.
 
 [MIT](LICENSE).
 
-Docker is a trademark of Docker, Inc. Cabin is an independent project and is
+Docker is a trademark of Docker, Inc. OmaCabin is an independent project and is
 not affiliated with or endorsed by Docker, Inc.
