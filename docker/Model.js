@@ -12,6 +12,11 @@ var IMAGE_REF = /^(?:[A-Za-z0-9.-]+(?::[0-9]{1,5})?\/)?[a-z0-9]+(?:(?:[._]|__|-+
 var CONTAINER_ID = /^[a-f0-9]{12,64}$/
 var IMAGE_ID = /^(?:sha256:)?[a-f0-9]{12,64}$/
 var VOLUME_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/
+// A Docker Hub search term: never starts with "-", so it can't act as an option.
+var SEARCH_TERM = /^[a-z0-9][a-z0-9._\/-]{1,99}$/
+// The part typed after "repository:" when listing a Docker Hub repository's tags.
+var TAG_PREFIX = /^[A-Za-z0-9_.-]{0,127}$/
+var HUB_API = "https://hub.docker.com/v2/repositories/"
 
 var SIZE_UNITS = {
   "B": 1,
@@ -37,6 +42,43 @@ function isValidImageId(id) {
 
 function isValidVolumeName(name) {
   return VOLUME_NAME.test(String(name || ""))
+}
+
+function isValidSearchTerm(term) {
+  return SEARCH_TERM.test(String(term || ""))
+}
+
+// "redis:7" -> { repository: "redis", tagPrefix: "7" } for a Docker Hub
+// repository; null for anything else (no colon, a registry host, a digest).
+function splitTagQuery(query) {
+  var parts = String(query || "").split(":")
+  if (parts.length !== 2) return null
+  var repository = parts[0]
+  var isHubRepository = isValidSearchTerm(repository) && repository.split("/").length <= 2 && repository.indexOf(".") === -1
+  if (!isHubRepository || !TAG_PREFIX.test(parts[1])) return null
+  return { repository: repository, tagPrefix: parts[1] }
+}
+
+// A query worth sending to Docker Hub: a name to search or "repository:" to list tags.
+function isSearchableQuery(query) {
+  return isValidSearchTerm(query) || splitTagQuery(query) !== null
+}
+
+// Docker Hub's tag list for a repository, newest first; official images live under library/.
+function hubTagsUrl(repository, tagPrefix, limit) {
+  var path = repository.indexOf("/") === -1 ? "library/" + repository : repository
+  return HUB_API + path + "/tags?page_size=" + limit + "&ordering=last_updated&name=" + encodeURIComponent(tagPrefix)
+}
+
+function parseHubTags(text, repository) {
+  var results = parseJson(text, {}).results
+  var rows = []
+  for (var i = 0; Array.isArray(results) && i < results.length && rows.length < MAX_ITEMS; i++) {
+    var ref = repository + ":" + String(results[i].name || "")
+    if (!isValidImage(ref)) continue
+    rows.push({ ref: ref, sizeBytes: Number(results[i].full_size) || 0, isRemote: true, isTag: true })
+  }
+  return rows
 }
 
 
@@ -378,6 +420,40 @@ function matchLocalImages(query, images, limit) {
     else if (position > 0) inside.push(images[i])
   }
   return prefix.concat(inside).slice(0, limit || 6)
+}
+
+// Docker Hub results from `docker search --format '{{json .}}'`, most stars first.
+function parseSearchResults(text) {
+  var items = parseJsonLines(text)
+  var rows = []
+  for (var i = 0; i < items.length; i++) {
+    var name = String(items[i].Name || "")
+    if (!isValidImage(name)) continue
+    rows.push({
+      ref: name,
+      stars: parseInt(items[i].StarCount, 10) || 0,
+      isOfficial: String(items[i].IsOfficial) === "true" || String(items[i].IsOfficial) === "[OK]",
+      isRemote: true
+    })
+  }
+  rows.sort(function(a, b) { return b.stars - a.stars })
+  return rows
+}
+
+// Local matches first, then Docker Hub results not already on this machine.
+function mergeSuggestions(local, remote, limit) {
+  var rows = local.slice(0, limit)
+  for (var i = 0; i < remote.length && rows.length < limit; i++) {
+    if (!isLocalImage(remote[i].ref, local)) rows.push(remote[i])
+  }
+  return rows
+}
+
+// 13637 -> "13.6k", for star counts.
+function formatCount(count) {
+  if (count < 1000) return String(count)
+  var thousands = count / 1000
+  return (thousands < 10 ? thousands.toFixed(1) : String(Math.round(thousands))) + "k"
 }
 
 // True when the reference (with Docker's implicit :latest) is already local.

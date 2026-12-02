@@ -30,6 +30,12 @@ Item {
   property var pullProgress: ({ layers: {}, total: 0, done: 0 })
   property string runError: ""
 
+  // Docker Hub search for quick run: results belong to searchedTerm.
+  property string searchedTerm: ""
+  property var searchResults: []
+  property bool isSearchFailed: false
+  readonly property bool isSearching: searchProcess.running
+
   // The last outcome, for the panel's status line: { tone, key, args }.
   // Keys are translated by the panel; tone is success, done, busy or error.
   property var notice: null
@@ -38,8 +44,10 @@ Item {
   readonly property int statsIntervalSec: intSetting("statsIntervalSec", 3, 2, 60)
   readonly property var totals: Model.totals(containers, stats)
   readonly property bool isRunning: runState !== "idle"
+  readonly property int searchLimit: 8
 
   property string _pendingStartId: ""
+  property string _pendingSearchTerm: ""
 
   function intSetting(name, fallback, min, max) {
     var value = settings ? settings[name] : undefined
@@ -132,6 +140,26 @@ Item {
     pullProcess.command = ["docker", "pull", ref]
     pullProcess.running = true
     return true
+  }
+
+  // Searches Docker Hub: images by name, or a repository's tags after a colon
+  // ("redis:7"). A term typed while a search runs waits for it to end, so only
+  // the latest term is searched next.
+  function searchHub(term) {
+    var isAlreadySearched = term === searchedTerm && !isSearchFailed
+    if (!Model.isSearchableQuery(term) || isAlreadySearched) return
+    if (searchProcess.running) {
+      _pendingSearchTerm = term
+      return
+    }
+    _pendingSearchTerm = ""
+    var tagQuery = Model.splitTagQuery(term)
+    searchProcess.term = term
+    searchProcess.repository = tagQuery ? tagQuery.repository : ""
+    searchProcess.command = tagQuery
+      ? ["curl", "--fail", "--silent", "--show-error", "--max-time", "8", Model.hubTagsUrl(tagQuery.repository, tagQuery.tagPrefix, searchLimit)]
+      : ["docker", "search", "--limit", String(searchLimit), "--format", "{{json .}}", term]
+    searchProcess.running = true
   }
 
   function startContainer() {
@@ -285,6 +313,24 @@ Item {
       // Set the error before leaving "pulling": the field keeps its text on failure.
       root.runError = Model.errorLine(pullErr.text)
       root.runState = "idle"
+    }
+  }
+
+  Process {
+    id: searchProcess
+    property string term: ""
+    // Set when listing tags; empty for a name search.
+    property string repository: ""
+    stdout: StdioCollector { id: searchOut; waitForEnd: true }
+    onExited: function(exitCode) {
+      // curl exits 22 on an HTTP error: a repository Docker Hub doesn't have has no tags.
+      var isMissingRepository = repository !== "" && exitCode === 22
+      root.searchedTerm = term
+      root.isSearchFailed = exitCode !== 0 && !isMissingRepository
+      if (exitCode !== 0) root.searchResults = []
+      else if (repository !== "") root.searchResults = Model.parseHubTags(searchOut.text, repository)
+      else root.searchResults = Model.parseSearchResults(searchOut.text)
+      if (root._pendingSearchTerm !== "") root.searchHub(root._pendingSearchTerm)
     }
   }
 

@@ -121,6 +121,56 @@ test("matchLocalImages puts prefix matches first", () => {
   assert.equal(Model.matchLocalImages("", images).length, 0)
 })
 
+test("isValidSearchTerm refuses options and shell text", () => {
+  for (const term of ["redis", "bitnami/redis", "my-app.v2"]) assert.equal(Model.isValidSearchTerm(term), true, term)
+  for (const term of ["", "r", "-h", "--limit", "redis db", "redis;id", "Redis"]) assert.equal(Model.isValidSearchTerm(term), false, term)
+})
+
+test("parseSearchResults keeps valid names, most stars first", () => {
+  const text = [
+    '{"Name":"redislabs/redis","StarCount":"47","IsOfficial":"false"}',
+    '{"Name":"redis","StarCount":"13637","IsOfficial":"true"}',
+    '{"Name":"--privileged","StarCount":"9","IsOfficial":"false"}',
+  ].join("\n")
+  assert.deepEqual(plain(Model.parseSearchResults(text)), [
+    { ref: "redis", stars: 13637, isOfficial: true, isRemote: true },
+    { ref: "redislabs/redis", stars: 47, isOfficial: false, isRemote: true },
+  ])
+})
+
+test("mergeSuggestions lists local images first and skips remote ones already local", () => {
+  const local = [{ ref: "redis:latest" }, { ref: "redis:7-alpine" }]
+  const remote = [{ ref: "redis", isRemote: true }, { ref: "redis/redis-stack", isRemote: true }, { ref: "bitnami/redis", isRemote: true }]
+  assert.deepEqual(plain(Model.mergeSuggestions(local, remote, 3)).map((row) => row.ref), ["redis:latest", "redis:7-alpine", "redis/redis-stack"])
+})
+
+test("formatCount shortens thousands", () => {
+  assert.equal(Model.formatCount(47), "47")
+  assert.equal(Model.formatCount(1640), "1.6k")
+  assert.equal(Model.formatCount(13637), "14k")
+})
+
+test("splitTagQuery only accepts a Docker Hub repository and a tag prefix", () => {
+  assert.deepEqual(plain(Model.splitTagQuery("redis:7")), { repository: "redis", tagPrefix: "7" })
+  assert.deepEqual(plain(Model.splitTagQuery("bitnami/redis:")), { repository: "bitnami/redis", tagPrefix: "" })
+  for (const query of ["redis", "ghcr.io/acme/app:1", "localhost:5000/app", "redis:7:1", "-x:1", "redis:7 alpine"]) {
+    assert.equal(Model.splitTagQuery(query), null, query)
+  }
+  assert.equal(Model.isSearchableQuery("redis:7"), true)
+  assert.equal(Model.isSearchableQuery("ghcr.io/acme/app:1"), false)
+})
+
+test("hubTagsUrl puts official images under library/ and encodes the prefix", () => {
+  assert.equal(Model.hubTagsUrl("redis", "7", 8), "https://hub.docker.com/v2/repositories/library/redis/tags?page_size=8&ordering=last_updated&name=7")
+  assert.equal(Model.hubTagsUrl("bitnami/redis", "", 8), "https://hub.docker.com/v2/repositories/bitnami/redis/tags?page_size=8&ordering=last_updated&name=")
+})
+
+test("parseHubTags builds references and drops invalid tags", () => {
+  const text = JSON.stringify({ results: [{ name: "7.4", full_size: 43607457 }, { name: "-bad tag", full_size: 1 }] })
+  assert.deepEqual(plain(Model.parseHubTags(text, "redis")), [{ ref: "redis:7.4", sizeBytes: 43607457, isRemote: true, isTag: true }])
+  assert.deepEqual(plain(Model.parseHubTags("not json", "redis")), [])
+})
+
 test("isLocalImage applies the implicit latest tag", () => {
   const images = [{ ref: "ubuntu:latest" }, { ref: "redis:7" }]
   assert.equal(Model.isLocalImage("ubuntu", images), true)

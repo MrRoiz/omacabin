@@ -1,5 +1,5 @@
-// Quick run: type an image, pick a local match or download it, and start a
-// throwaway `docker run -d --rm` container.
+// Quick run: type an image, pick a local match or a Docker Hub result, and
+// start a throwaway `docker run -d --rm` container.
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -18,10 +18,23 @@ ColumnLayout {
   property int suggestionIndex: -1
   property bool isInvalid: false
 
+  readonly property int localSuggestionLimit: 4
+  readonly property int suggestionLimit: 8
+  readonly property int searchDelayMs: 350
+
   readonly property string query: imageField.text.trim()
-  readonly property var suggestions: Model.matchLocalImages(query, service ? service.images : [], 6)
-  readonly property bool isLocal: Model.isLocalImage(query, service ? service.images : [])
-  readonly property bool needsDownload: query !== "" && Model.isValidImage(query) && !isLocal
+  readonly property var localImages: service ? service.images : []
+  readonly property var hubResults: service && service.searchedTerm === query ? service.searchResults : []
+  readonly property var suggestions: Model.mergeSuggestions(
+    Model.matchLocalImages(query, localImages, localSuggestionLimit),
+    hubResults,
+    suggestionLimit
+  )
+  readonly property bool isSearchable: Model.isSearchableQuery(query)
+  readonly property bool isSearchPending: isSearchable && service !== null && service.searchedTerm !== query
+  readonly property bool isSearchFailed: service !== null && service.searchedTerm === query && service.isSearchFailed
+  readonly property string chosenRef: suggestionIndex >= 0 && suggestionIndex < suggestions.length ? suggestions[suggestionIndex].ref : query
+  readonly property bool needsDownload: Model.isValidImage(chosenRef) && !Model.isLocalImage(chosenRef, localImages)
   readonly property bool isPulling: service ? service.runState === "pulling" : false
   readonly property bool isStarting: service ? service.runState === "starting" : false
   readonly property bool isBusy: isPulling || isStarting
@@ -33,7 +46,7 @@ ColumnLayout {
   }
 
   function submit() {
-    var chosen = suggestionIndex >= 0 && suggestionIndex < suggestions.length ? suggestions[suggestionIndex].ref : query
+    var chosen = chosenRef
     if (!Model.isValidImage(chosen)) {
       isInvalid = true
       return
@@ -51,6 +64,13 @@ ColumnLayout {
     var index = Math.max(0, suggestionIndex)
     if (index < suggestions.length) imageField.text = suggestions[index].ref
     suggestionIndex = -1
+  }
+
+  // Docker Hub is searched once typing pauses.
+  Timer {
+    id: searchTimer
+    interval: root.searchDelayMs
+    onTriggered: if (root.isSearchable && root.service) root.service.searchHub(root.query)
   }
 
   // A started container clears the field for the next one.
@@ -81,6 +101,7 @@ ColumnLayout {
       root.isInvalid = false
       root.suggestionIndex = -1
       if (root.service) root.service.runError = ""
+      searchTimer.restart()
     }
     onAccepted: root.submit()
     Keys.onPressed: function(event) {
@@ -95,10 +116,10 @@ ColumnLayout {
     }
   }
 
-  // Local images that match what was typed.
+  // Local images that match what was typed, then Docker Hub results.
   Rectangle {
     Layout.fillWidth: true
-    visible: imageField.activeFocus && root.suggestions.length > 0
+    visible: imageField.activeFocus && (root.suggestions.length > 0 || root.isSearchPending || root.isSearchFailed)
     implicitHeight: suggestionColumn.implicitHeight + Style.space(8)
     radius: Style.cornerRadius
     color: Util.alpha(root.theme.foreground, 0.04)
@@ -137,38 +158,41 @@ ColumnLayout {
             anchors.leftMargin: Style.space(8)
             anchors.rightMargin: Style.space(8)
             spacing: Style.space(8)
-            PlainText { theme: root.theme; isDim: true; text: "\uf1b2"; font.pixelSize: Style.font.caption }
+            PlainText {
+              theme: root.theme
+              isDim: !modelData.isRemote
+              text: modelData.isRemote ? "\uf019" : "\uf1b2"
+              color: modelData.isRemote ? root.theme.accent : root.theme.dim
+              font.pixelSize: Style.font.caption
+            }
             PlainText { theme: root.theme; Layout.fillWidth: true; text: modelData.ref; font.pixelSize: Style.font.bodySmall }
-            PlainText { theme: root.theme; isDim: true; text: Model.formatBytes(modelData.sizeBytes); font.pixelSize: Style.font.caption }
+            PlainText {
+              theme: root.theme
+              visible: modelData.isRemote === true && modelData.isOfficial === true
+              text: root.strings.t("quickRun.official")
+              color: root.theme.success
+              font.pixelSize: Style.font.caption
+            }
+            PlainText {
+              theme: root.theme
+              isDim: true
+              text: modelData.isRemote && !modelData.isTag ? "\uf005 " + Model.formatCount(modelData.stars) : Model.formatBytes(modelData.sizeBytes)
+              font.pixelSize: Style.font.caption
+            }
           }
         }
       }
-    }
-  }
 
-  // Not on this machine: say it will be downloaded before anything runs.
-  Rectangle {
-    Layout.fillWidth: true
-    visible: root.needsDownload && !root.isBusy && root.error === ""
-    implicitHeight: downloadRow.implicitHeight + Style.space(20)
-    radius: Style.cornerRadius
-    color: Util.alpha(root.theme.foreground, 0.04)
-    border.width: 1
-    border.color: Util.alpha(root.theme.foreground, 0.12)
-
-    RowLayout {
-      id: downloadRow
-      anchors.fill: parent
-      anchors.margins: Style.space(10)
-      spacing: Style.space(9)
-      PlainText { theme: root.theme; Layout.alignment: Qt.AlignTop; text: "\uf019"; color: root.theme.accent; font.pixelSize: Style.font.bodySmall }
       PlainText {
-        theme: root.theme
         Layout.fillWidth: true
-        text: root.strings.t("quickRun.willDownload").arg(root.query)
-        font.pixelSize: Style.font.bodySmall
-        wrapMode: Text.WordWrap
-        elide: Text.ElideNone
+        Layout.leftMargin: Style.space(8)
+        Layout.topMargin: Style.space(4)
+        Layout.bottomMargin: Style.space(4)
+        visible: root.isSearchPending || root.isSearchFailed
+        theme: root.theme
+        isDim: true
+        text: root.isSearchFailed ? root.strings.t("quickRun.searchFailed") : root.strings.t("quickRun.searching")
+        font.pixelSize: Style.font.caption
       }
     }
   }
