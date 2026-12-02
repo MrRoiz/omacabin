@@ -22,6 +22,15 @@ Panel {
   manageIpc: false
 
   readonly property var tabOrder: ["containers", "images", "volumes"]
+
+  // The keys each view answers to (handled in the key catcher below), shown
+  // under the panel; the label is a `keys.*` string.
+  readonly property var keyHints: ({
+    containers: [["↑↓", "select"], ["⏎", "details"], ["s", "stop"], ["S", "stopAll"], ["/", "quickRun"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
+    images: [["↑↓", "select"], ["⏎", "run"], ["d", "remove"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
+    volumes: [["↑↓", "select"], ["d", "remove"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
+    detail: [["esc", "back"], ["o", "logs"], ["s", "stop"], ["c", "copyId"]]
+  })
   property string currentTab: "containers"
   // Set while the detail view is open in place of the containers list.
   property string detailId: ""
@@ -109,6 +118,13 @@ Panel {
     if (isDaemonUnreachable) return theme.urgent
     if (opened || runningCount > 0) return theme.accent
     return barForeground
+  }
+
+  function currentKeyHints() {
+    var view = detailId !== "" ? "detail" : currentTab
+    return keyHints[view].map(function(pair) {
+      return { key: pair[0], label: translations.t("keys." + pair[1]) }
+    })
   }
 
   // Navigation ------------------------------------------------------------------
@@ -237,7 +253,10 @@ Panel {
     content: FocusScope {
       id: contentRoot
       readonly property Item view: viewLoader.item
-      implicitHeight: column.implicitHeight
+      // The key hints sit below the scrolling content and reach into the panel's
+      // bottom padding, so only the part above that padding adds height.
+      readonly property real hintsGap: Style.space(12)
+      implicitHeight: column.implicitHeight + hintsGap + keyHints.implicitHeight - panel.padding
       anchors.fill: parent
 
       // Keys reach the confirm dialog first while it is open.
@@ -270,7 +289,11 @@ Panel {
           // The thin scroll bar sits in the panel's right padding (left when
           // mirrored), so the content keeps its place and even margins.
           readonly property real scrollGutter: scrollBar.width + Style.space(4)
-          anchors.fill: parent
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: keyHints.top
+          anchors.bottomMargin: contentRoot.hintsGap
           anchors.rightMargin: LayoutMirroring.enabled ? 0 : -scrollGutter
           anchors.leftMargin: LayoutMirroring.enabled ? -scrollGutter : 0
           contentWidth: width
@@ -368,17 +391,21 @@ Panel {
                 : root.currentTab === "volumes" ? volumesComponent
                 : containersComponent
             }
-
-            PlainText {
-              theme: root.theme
-              isDim: true
-              Layout.fillWidth: true
-              text: translations.t("keys." + (root.detailId !== "" ? "detail" : root.currentTab))
-              font.pixelSize: Style.font.caption
-              wrapMode: Text.WordWrap
-              elide: Text.ElideNone
-            }
           }
+        }
+
+        // Pinned to the panel's bottom edge, outside the scroll.
+        KeyHints {
+          id: keyHints
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          anchors.leftMargin: -panel.padding
+          anchors.rightMargin: -panel.padding
+          anchors.bottomMargin: -panel.padding
+          bleed: panel.padding
+          theme: root.theme
+          hints: root.currentKeyHints()
         }
 
         ConfirmDialog {

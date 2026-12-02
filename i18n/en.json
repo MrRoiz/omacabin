@@ -124,8 +124,18 @@
   "notice.volumeRemoved": "Removed volume %1",
   "notice.volumesPruned": "Removed unused volumes",
 
-  "keys.containers": "↑↓ select · Enter details · s stop · S stop all · / quick run · f filter · 1 2 3 tabs · r refresh · Esc close",
-  "keys.images": "↑↓ select · Enter run · d remove · f filter · 1 2 3 tabs · r refresh · Esc close",
-  "keys.volumes": "↑↓ select · d remove · f filter · 1 2 3 tabs · r refresh · Esc close",
-  "keys.detail": "Esc back · o logs · s stop · c copy ID"
+  "keys.select": "select",
+  "keys.details": "details",
+  "keys.run": "run",
+  "keys.stop": "stop",
+  "keys.stopAll": "stop all",
+  "keys.quickRun": "quick run",
+  "keys.remove": "remove",
+  "keys.filter": "filter",
+  "keys.tabs": "tabs",
+  "keys.refresh": "refresh",
+  "keys.close": "close",
+  "keys.back": "back",
+  "keys.logs": "logs",
+  "keys.copyId": "copy ID"
 }
