@@ -4,7 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "Model.js" as Model
+import "../components"
+import "../docker/Model.js" as Model
 
 ColumnLayout {
   id: root

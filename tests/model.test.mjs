@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
 // Model.js is a QML JavaScript library: drop its pragma and load it into a context.
-const source = readFileSync(new URL("../Model.js", import.meta.url), "utf8").replace(".pragma library", "")
+const source = readFileSync(new URL("../docker/Model.js", import.meta.url), "utf8").replace(".pragma library", "")
 const Model = vm.createContext({})
 vm.runInContext(source, Model)
 

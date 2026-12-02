@@ -9,7 +9,11 @@ import Quickshell
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
-import "Model.js" as Model
+import "components"
+import "containers"
+import "docker"
+import "storage"
+import "docker/Model.js" as Model
 
 Panel {
   id: root
