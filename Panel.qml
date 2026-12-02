@@ -27,7 +27,7 @@ Panel {
   // under the panel; the label is a `keys.*` string.
   readonly property var keyHints: ({
     containers: [["↑↓", "select"], ["⏎", "details"], ["s", "stop"], ["S", "stopAll"], ["/", "quickRun"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
-    images: [["↑↓", "select"], ["⏎", "run"], ["d", "remove"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
+    images: [["↑↓", "select"], ["⏎", "run"], ["d", "remove"], ["/", "download"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
     volumes: [["↑↓", "select"], ["d", "remove"], ["f", "filter"], ["1 2 3", "tabs"], ["r", "refresh"], ["esc", "close"]],
     detail: [["esc", "back"], ["o", "logs"], ["s", "stop"], ["c", "copyId"]]
   })

@@ -83,6 +83,9 @@
   "detail.stop": "Stop",
   "detail.logsNote": "Logs opens a floating terminal on docker logs -f for this container.",
 
+  "download.label": "Download",
+  "download.placeholder": "Image — search Docker Hub",
+  "download.download": "Download",
   "images.label": "Local images",
   "images.newestFirst": "newest first",
   "images.filter": "Filter images",
@@ -118,6 +121,7 @@
 
   "notice.raw": "%1",
   "notice.started": "Started %1 from %2",
+  "notice.downloaded": "Downloaded %1",
   "notice.stopped": "Stopped %1",
   "notice.stoppedMany": "Stopped %1 containers",
   "notice.stoppingMany": "Stopping %1 containers…",
@@ -132,6 +136,7 @@
   "keys.stop": "stop",
   "keys.stopAll": "stop all",
   "keys.quickRun": "quick run",
+  "keys.download": "download",
   "keys.remove": "remove",
   "keys.filter": "filter",
   "keys.tabs": "tabs",

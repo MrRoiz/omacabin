@@ -21,7 +21,7 @@ ColumnLayout {
   readonly property var rows: Model.filterImages(listHeader.query, service ? service.images : [])
   readonly property var namesByImage: Model.containerNamesByImage(service ? service.containers : [])
   readonly property var dangling: (service ? service.images : []).filter(function(image) { return image.isDangling })
-  readonly property bool isEditing: listHeader.field.activeFocus
+  readonly property bool isEditing: download.field.activeFocus || listHeader.field.activeFocus
   readonly property var selected: cursorIndex >= 0 && cursorIndex < rows.length ? rows[cursorIndex] : null
 
   // Strategy interface ----------------------------------------------------------
@@ -41,6 +41,7 @@ ColumnLayout {
 
   function textKey(text) {
     if (text === "d") { remove(); return true }
+    if (text === "/") { download.focusField(); return true }
     if (text === "f") { listHeader.open(); return true }
     return false
   }
@@ -74,6 +75,16 @@ ColumnLayout {
   onRowsChanged: if (cursorIndex >= rows.length) cursorIndex = rows.length - 1
 
   spacing: Style.space(16)
+
+  ImageDownload {
+    id: download
+    Layout.fillWidth: true
+    theme: root.theme
+    strings: root.strings
+    service: root.service
+  }
+
+  PanelSeparator { Layout.fillWidth: true; foreground: root.theme.foreground }
 
   ListHeader {
     id: listHeader

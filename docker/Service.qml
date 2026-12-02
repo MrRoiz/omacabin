@@ -24,8 +24,10 @@ Item {
   property bool hasVolumes: false
   property var stoppingIds: ({})
 
-  // Quick run: "idle", "pulling" or "starting".
+  // Quick run and downloads: "idle", "pulling" or "starting".
   property string runState: "idle"
+  // True while pulling for the Images tab's download, which starts nothing.
+  property bool isDownloadOnly: false
   property string runImage: ""
   property var pullProgress: ({ layers: {}, total: 0, done: 0 })
   property string runError: ""
@@ -131,15 +133,31 @@ Item {
     if (!Model.isValidImage(ref) || isRunning) return false
     runImage = ref
     runError = ""
+    isDownloadOnly = false
     if (Model.isLocalImage(ref, images)) {
       startContainer()
       return true
     }
+    startPull(ref)
+    return true
+  }
+
+  // Downloads an image without running it.
+  function download(image) {
+    var ref = String(image || "").trim()
+    if (!Model.isValidImage(ref) || isRunning) return false
+    runImage = ref
+    runError = ""
+    isDownloadOnly = true
+    startPull(ref)
+    return true
+  }
+
+  function startPull(ref) {
     runState = "pulling"
     pullProgress = ({ layers: {}, total: 0, done: 0 })
     pullProcess.command = ["docker", "pull", ref]
     pullProcess.running = true
-    return true
   }
 
   // Searches Docker Hub: images by name, or a repository's tags after a colon
@@ -306,13 +324,18 @@ Item {
     }
     stderr: StdioCollector { id: pullErr; waitForEnd: true }
     onExited: function(exitCode) {
-      if (exitCode === 0) {
+      var isDownloaded = exitCode === 0 && root.isDownloadOnly
+      if (exitCode === 0 && !root.isDownloadOnly) {
         root.startContainer()
         return
       }
       // Set the error before leaving "pulling": the field keeps its text on failure.
-      root.runError = Model.errorLine(pullErr.text)
+      if (!isDownloaded) root.runError = Model.errorLine(pullErr.text)
       root.runState = "idle"
+      if (isDownloaded) {
+        root.setNotice("success", "notice.downloaded", [root.runImage])
+        root.refresh()
+      }
     }
   }
 

@@ -85,7 +85,7 @@ Click the icon to open the panel; right-click refreshes it. In the panel:
 | `Enter` | Open a container's details, or run the selected image |
 | `s` / `S` | Stop the selected container / stop all |
 | `d` | Remove the selected image or volume |
-| `/` | Quick run an image |
+| `/` | Quick run an image (Containers), download an image (Images) |
 | `f` | Filter |
 | `o` / `c` | In details: open logs / copy the container ID |
 | `r` | Refresh |

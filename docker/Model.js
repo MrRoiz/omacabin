@@ -440,13 +440,14 @@ function parseSearchResults(text) {
   return rows
 }
 
-// Local matches first, then Docker Hub results not already on this machine.
+// Docker Hub rows for images that aren't already on this machine.
+function withoutLocal(remote, images) {
+  return remote.filter(function(row) { return !isLocalImage(row.ref, images) })
+}
+
+// Local matches first, then Docker Hub results, up to limit rows.
 function mergeSuggestions(local, remote, limit) {
-  var rows = local.slice(0, limit)
-  for (var i = 0; i < remote.length && rows.length < limit; i++) {
-    if (!isLocalImage(remote[i].ref, local)) rows.push(remote[i])
-  }
-  return rows
+  return local.concat(remote).slice(0, limit)
 }
 
 // 13637 -> "13.6k", for star counts.

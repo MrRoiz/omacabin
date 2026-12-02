@@ -138,9 +138,15 @@ test("parseSearchResults keeps valid names, most stars first", () => {
   ])
 })
 
-test("mergeSuggestions lists local images first and skips remote ones already local", () => {
+test("withoutLocal drops Docker Hub rows already on this machine", () => {
+  const images = [{ ref: "redis:latest" }, { ref: "redis:7-alpine" }]
+  const remote = [{ ref: "redis" }, { ref: "redis:7-alpine" }, { ref: "redis/redis-stack" }]
+  assert.deepEqual(plain(Model.withoutLocal(remote, images)).map((row) => row.ref), ["redis/redis-stack"])
+})
+
+test("mergeSuggestions lists local images first, up to the limit", () => {
   const local = [{ ref: "redis:latest" }, { ref: "redis:7-alpine" }]
-  const remote = [{ ref: "redis", isRemote: true }, { ref: "redis/redis-stack", isRemote: true }, { ref: "bitnami/redis", isRemote: true }]
+  const remote = [{ ref: "redis/redis-stack" }, { ref: "bitnami/redis" }]
   assert.deepEqual(plain(Model.mergeSuggestions(local, remote, 3)).map((row) => row.ref), ["redis:latest", "redis:7-alpine", "redis/redis-stack"])
 })
 
