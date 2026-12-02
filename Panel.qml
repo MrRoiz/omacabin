@@ -287,7 +287,7 @@ Panel {
               }
             }
 
-            TabBar {
+            ViewTabs {
               Layout.fillWidth: true
               visible: root.detailId === ""
               opacity: root.isDaemonOk ? 1 : 0.45
