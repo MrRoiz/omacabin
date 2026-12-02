@@ -2,8 +2,7 @@
 
 Docker containers, images and volumes in your [Omarchy](https://omarchy.org) bar.
 
-> **Status: in development.** This version only places Berth's icon in the bar.
-> The panel described below is designed but not built yet.
+> **Status: in development.** Not yet tested on a live Omarchy shell.
 
 ## Features
 
@@ -47,12 +46,14 @@ Click the icon to open the panel; right-click refreshes it. In the panel:
 
 | Key | Action |
 |---|---|
-| `↑` `↓` | Select a container |
-| `Enter` | Open its details |
+| `↑` `↓` | Select a row |
+| `←` `→`, `1` `2` `3` | Switch between Containers, Images and Volumes |
+| `Enter` | Open a container's details, or run the selected image |
 | `s` / `S` | Stop the selected container / stop all |
+| `d` | Remove the selected image or volume |
 | `/` | Quick run an image |
 | `f` | Filter |
-| `1` `2` `3` | Containers, Images, Volumes |
+| `o` / `c` | In details: open logs / copy the container ID |
 | `r` | Refresh |
 | `Esc` | Back, or close the panel |
 
@@ -64,6 +65,16 @@ You can toggle the panel from a keybinding with
 ```bash
 omarchy plugin remove roiz.berth
 ```
+
+## Settings
+
+`refreshIntervalSec` (default 10) sets how often the bar badge polls Docker.
+`statsIntervalSec` (default 3) sets how often usage refreshes while the panel
+is open; stats are not sampled while it is closed.
+
+## Development
+
+Run the model tests with `node --test tests/`.
 
 ## Design
 

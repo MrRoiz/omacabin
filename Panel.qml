@@ -1,20 +1,417 @@
-// Scaffold: shows Berth's bar icon only. The panel (containers, images and
-// volumes tabs) follows the design in design/ and replaces this stub.
+// Pattern: Strategy — each view (ContainersView, ImagesView, VolumesView,
+// DetailView) implements move(dy), activate(), remove(), textKey(text) and
+// cancel(), plus an isEditing flag; this panel routes keys to the active view.
+// Extend: add a view with that interface, a tab in `tabs` and a Component below.
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
+import "Model.js" as Model
 
-BarWidget {
+Panel {
   id: root
   moduleName: "roiz.berth"
+  ipcTarget: "roiz.berth"
+  manageIpc: false
+
+  readonly property var tabOrder: ["containers", "images", "volumes"]
+  property string currentTab: "containers"
+  // Set while the detail view is open in place of the containers list.
+  property string detailId: ""
+  property double now: Date.now()
+
+  property bool isConfirmOpen: false
+  property string confirmMessage: ""
+  property string confirmText: ""
+  property var confirmAction: null
+
+  readonly property QtObject theme: QtObject {
+    readonly property color foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
+    readonly property color accent: Commons.Color.accent
+    readonly property color urgent: root.bar ? root.bar.urgent : Commons.Color.urgent
+    readonly property color muted: Commons.Color.muted
+    readonly property color dim: Qt.darker(foreground, 1.55)
+    readonly property string fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+  }
+
+  readonly property bool isDaemonOk: docker.daemonState === "ok"
+  readonly property int runningCount: docker.containers.length
+  readonly property var tabs: [
+    { value: "containers", label: translations.t("tabs.containers") + " " + runningCount },
+    { value: "images", label: translations.t("tabs.images") + " " + docker.images.length },
+    { value: "volumes", label: translations.t("tabs.volumes") + (docker.hasVolumes ? " " + docker.volumes.length : "") }
+  ]
+
+  // Text ------------------------------------------------------------------------
+
+  function noticeText(notice) {
+    if (!notice) return ""
+    var text = translations.t(notice.key)
+    for (var i = 0; i < notice.args.length; i++) text = text.arg(notice.args[i])
+    return text
+  }
+
+  function heroMeta() {
+    var state = docker.daemonState
+    if (state === "unknown") return translations.t("hero.checking")
+    if (state === "down") return translations.t("hero.down")
+    if (state === "permission") return translations.t("hero.permission")
+    if (state === "missing") return translations.t("hero.missing")
+    if (currentTab === "images") return translations.tn("hero.images", docker.images.length).arg(docker.images.length)
+    if (currentTab === "volumes") return translations.tn("hero.volumes", docker.volumes.length).arg(docker.volumes.length)
+    if (runningCount === 0) return translations.t("hero.nothingRunning")
+    var meta = translations.tn("hero.running", runningCount).arg(runningCount)
+    if (Object.keys(docker.stats).length > 0) {
+      meta += " · " + Model.formatPercent(docker.totals.cpu) + " CPU · " + Model.formatBytes(docker.totals.memBytes)
+    }
+    return meta
+  }
+
+  function tooltip() {
+    if (!isDaemonOk) return heroMeta()
+    if (runningCount === 0) return translations.t("hero.nothingRunning")
+    return translations.tn("hero.running", runningCount).arg(runningCount)
+  }
+
+  // Navigation ------------------------------------------------------------------
+
+  function showTab(tab) {
+    if (!isDaemonOk) return
+    detailId = ""
+    currentTab = tab
+    if (tab === "volumes") docker.refreshVolumes()
+  }
+
+  function stepTab(step) {
+    var index = tabOrder.indexOf(currentTab)
+    showTab(tabOrder[(index + step + tabOrder.length) % tabOrder.length])
+  }
+
+  function openDetail(id) {
+    detailId = id
+  }
+
+  function confirm(message, confirmLabel, action) {
+    confirmMessage = message
+    confirmText = confirmLabel
+    confirmAction = action
+    isConfirmOpen = true
+  }
+
+  function confirmStopAll() {
+    if (runningCount === 0) return
+    confirm(translations.tn("confirm.stopAll", runningCount).arg(runningCount), translations.t("confirm.stopAllButton"), function() { docker.stopAll() })
+  }
+
+  function closeConfirm(isConfirmed) {
+    var action = confirmAction
+    isConfirmOpen = false
+    confirmAction = null
+    if (isConfirmed && action) action()
+  }
+
+  function focusKeys() {
+    Qt.callLater(function() { if (panel.loadedContent) panel.loadedContent.forceActiveFocus() })
+  }
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
+
+  onOpenedChanged: if (opened) {
+    now = Date.now()
+    docker.refresh()
+    if (currentTab === "volumes") docker.refreshVolumes()
+    focusKeys()
+  } else {
+    isConfirmOpen = false
+    detailId = ""
+  }
+
+  Commons.Translations {
+    id: translations
+    directory: Qt.resolvedUrl("i18n")
+  }
+
+  Service {
+    id: docker
+    settings: root.settings
+    isWatchingUsage: root.opened && root.currentTab === "containers"
+  }
+
+  Timer {
+    interval: 10000
+    running: root.opened
+    repeat: true
+    onTriggered: root.now = Date.now()
+  }
+
+  ShellIpc {
+    target: root.ipcTarget
+    function open(): void { root.open() }
+    function close(): void { root.close() }
+    function toggle(): void { root.toggle() }
+    function refresh(): string { docker.refresh(); return "ok" }
+  }
+
+  // Bar icon ----------------------------------------------------------------------
 
   BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: ""
-    tooltipText: "Berth is in development"
+    text: "\uf308"
+    foreground: root.opened ? root.theme.accent : root.barForeground
+    dimmed: !root.isDaemonOk || root.runningCount === 0
+    tooltipText: root.tooltip()
+    onPressed: function(buttonCode) {
+      if (buttonCode === Qt.RightButton) docker.refresh()
+      else root.toggle()
+    }
+  }
+
+  // Count badge, or "!" when Docker can't be reached.
+  Rectangle {
+    readonly property bool isError: docker.daemonState === "down" || docker.daemonState === "permission"
+    visible: isError || (root.isDaemonOk && root.runningCount > 0)
+    anchors.horizontalCenter: button.horizontalCenter
+    anchors.horizontalCenterOffset: Style.space(7)
+    anchors.verticalCenter: button.verticalCenter
+    anchors.verticalCenterOffset: -Style.space(6)
+    width: Math.max(height, badgeLabel.implicitWidth + Style.space(6))
+    height: Style.space(13)
+    radius: height / 2
+    color: isError ? root.theme.urgent : root.theme.accent
+    border.width: Math.max(1, Style.space(1.5))
+    border.color: Commons.Color.bar.background
+
+    PlainText {
+      id: badgeLabel
+      anchors.centerIn: parent
+      theme: root.theme
+      text: parent.isError ? "!" : (root.runningCount > 99 ? "99+" : String(root.runningCount))
+      color: Commons.Color.bar.background
+      font.pixelSize: Math.max(8, Style.font.caption - 2)
+      font.bold: true
+    }
+  }
+
+  // Panel -------------------------------------------------------------------------
+
+  KeyboardPanel {
+    id: panel
+    anchorItem: button
+    owner: root
+    bar: root.bar
+    open: root.opened
+    focusTarget: panel.loadedContent
+    contentWidth: panel.fittedContentWidth(Style.space(400))
+    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(680))
+
+    // A FocusScope hands focus to the key catcher; keys it lets through bubble here.
+    content: FocusScope {
+      id: contentRoot
+      readonly property Item view: viewLoader.item
+      implicitHeight: column.implicitHeight
+      anchors.fill: parent
+
+      // Keys reach the confirm dialog first while it is open.
+      Keys.onPressed: function(event) {
+        if (root.isConfirmOpen && confirmDialog.handleKey(event)) event.accepted = true
+      }
+
+      PanelKeyCatcher {
+        id: keyCatcher
+        anchors.fill: parent
+        blocked: root.isConfirmOpen || (contentRoot.view !== null && contentRoot.view.isEditing)
+        onMoveRequested: function(dx, dy) {
+          if (!contentRoot.view) return
+          if (dy !== 0) contentRoot.view.move(dy)
+          else if (root.detailId === "") root.stepTab(LayoutMirroring.enabled ? -dx : dx)
+        }
+        onActivateRequested: if (contentRoot.view) contentRoot.view.activate()
+        onDeleteRequested: if (contentRoot.view) contentRoot.view.remove()
+        onCloseRequested: if (!contentRoot.view || !contentRoot.view.cancel()) root.close()
+        onTabRequested: function(direction) { root.switchPanel(direction) }
+        onTextKey: function(text) {
+          if (text === "r") { docker.refresh(); if (root.currentTab === "volumes") docker.refreshVolumes(); return }
+          if (text === "1" || text === "2" || text === "3") { root.showTab(root.tabOrder[parseInt(text, 10) - 1]); return }
+          if (text === "[" || text === "]") { root.stepTab(text === "]" ? 1 : -1); return }
+          if (contentRoot.view) contentRoot.view.textKey(text)
+        }
+
+        Flickable {
+          id: flick
+          anchors.fill: parent
+          contentWidth: width
+          contentHeight: column.implicitHeight
+          clip: true
+          boundsBehavior: Flickable.StopAtBounds
+          interactive: contentHeight > height
+          ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+          ColumnLayout {
+            id: column
+            width: flick.width
+            spacing: Style.space(16)
+
+            PanelHero {
+              Layout.fillWidth: true
+              visible: root.detailId === ""
+              title: "Docker"
+              meta: root.heroMeta()
+              foreground: root.theme.foreground
+              fontFamily: root.theme.fontFamily
+              iconOpacity: root.isDaemonOk ? 1 : 0.5
+              iconComponent: Component {
+                PlainText { theme: root.theme; text: "\uf308"; color: root.isDaemonOk ? root.theme.accent : root.theme.dim; font.pixelSize: Style.font.display }
+              }
+              trailingControl: Component {
+                Button {
+                  visible: root.currentTab === "containers" && root.runningCount > 0
+                  iconText: "\uf04d"
+                  text: translations.t("confirm.stopAllButton")
+                  bordered: true
+                  foreground: root.theme.urgent
+                  accent: root.theme.urgent
+                  fontFamily: root.theme.fontFamily
+                  fontSize: Style.font.bodySmall
+                  onClicked: root.confirmStopAll()
+                }
+              }
+            }
+
+            TabBar {
+              Layout.fillWidth: true
+              visible: root.detailId === ""
+              opacity: root.isDaemonOk ? 1 : 0.45
+              enabled: root.isDaemonOk
+              theme: root.theme
+              tabs: root.tabs
+              current: root.currentTab
+              onSelected: function(value) { root.showTab(value) }
+            }
+
+            StatusLine {
+              Layout.fillWidth: true
+              theme: root.theme
+              tone: docker.notice ? docker.notice.tone : "done"
+              text: root.noticeText(docker.notice)
+            }
+
+            // Docker can't be reached: say why and how to fix it.
+            Rectangle {
+              Layout.fillWidth: true
+              visible: docker.daemonState === "down" || docker.daemonState === "permission" || docker.daemonState === "missing"
+              implicitHeight: problem.implicitHeight + Style.space(28)
+              radius: Style.cornerRadius
+              color: Util.alpha(root.theme.urgent, 0.08)
+              border.width: 1
+              border.color: Util.alpha(root.theme.urgent, 0.4)
+
+              ColumnLayout {
+                id: problem
+                anchors.fill: parent
+                anchors.margins: Style.space(14)
+                spacing: Style.space(10)
+                readonly property string state: docker.daemonState
+                PlainText { theme: root.theme; Layout.fillWidth: true; text: "\uf071  " + translations.t("problem." + problem.state + ".title"); wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                PlainText { theme: root.theme; isDim: true; Layout.fillWidth: true; text: translations.t("problem." + problem.state + ".body"); font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                PlainText { theme: root.theme; Layout.fillWidth: true; text: translations.t("problem." + problem.state + ".command"); font.pixelSize: Style.font.bodySmall }
+              }
+            }
+
+            Loader {
+              id: viewLoader
+              Layout.fillWidth: true
+              sourceComponent: root.detailId !== "" ? detailComponent
+                : root.currentTab === "images" ? imagesComponent
+                : root.currentTab === "volumes" ? volumesComponent
+                : containersComponent
+            }
+
+            PlainText {
+              theme: root.theme
+              isDim: true
+              Layout.fillWidth: true
+              text: translations.t("keys." + (root.detailId !== "" ? "detail" : root.currentTab))
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.WordWrap
+              elide: Text.ElideNone
+            }
+          }
+        }
+
+        ConfirmDialog {
+          id: confirmDialog
+          anchors.fill: parent
+          z: 10
+          opened: root.isConfirmOpen
+          message: root.confirmMessage
+          confirmText: root.confirmText
+          cancelText: translations.t("common.cancel")
+          foreground: root.theme.foreground
+          selectedText: root.theme.urgent
+          fontFamily: root.theme.fontFamily
+          onCanceled: root.closeConfirm(false)
+          onConfirmed: root.closeConfirm(true)
+        }
+      }
+
+      // Leaving a text field hands the keys back to the panel.
+      Connections {
+        target: contentRoot.view
+        ignoreUnknownSignals: true
+        function onIsEditingChanged() { if (!contentRoot.view.isEditing) root.focusKeys() }
+      }
+    }
+  }
+
+  // Views -------------------------------------------------------------------------
+
+  Component {
+    id: containersComponent
+    ContainersView {
+      theme: root.theme
+      strings: translations
+      service: docker
+      now: root.now
+      onDetailRequested: function(id) { root.openDetail(id) }
+      onStopAllRequested: root.confirmStopAll()
+    }
+  }
+
+  Component {
+    id: imagesComponent
+    ImagesView {
+      theme: root.theme
+      strings: translations
+      service: docker
+      onConfirmRequested: function(message, confirmLabel, action) { root.confirm(message, confirmLabel, action) }
+    }
+  }
+
+  Component {
+    id: volumesComponent
+    VolumesView {
+      theme: root.theme
+      strings: translations
+      service: docker
+      onConfirmRequested: function(message, confirmLabel, action) { root.confirm(message, confirmLabel, action) }
+    }
+  }
+
+  Component {
+    id: detailComponent
+    DetailView {
+      theme: root.theme
+      strings: translations
+      service: docker
+      containerId: root.detailId
+      now: root.now
+      onBackRequested: root.detailId = ""
+    }
   }
 }

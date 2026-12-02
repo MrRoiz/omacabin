@@ -17,6 +17,30 @@
     "description": "See running Docker containers and their usage, quick-run throwaway containers, and browse images and volumes.",
     "category": "Development",
     "allowMultiple": false,
-    "defaultSection": "right"
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 10,
+      "statsIntervalSec": 3
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "min": 3,
+        "max": 3600,
+        "step": 1,
+        "defaultValue": 10
+      },
+      {
+        "key": "statsIntervalSec",
+        "type": "integer",
+        "label": "Usage refresh while open (seconds)",
+        "min": 2,
+        "max": 60,
+        "step": 1,
+        "defaultValue": 3
+      }
+    ]
   }
 }
