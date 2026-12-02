@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker panel edge states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+@font-face{font-family:'JBM Nerd';src:url(/_blob/e1b3f58900c7d7bea90354dacca55478) format('truetype');font-display:block}
+body{margin:0}
+a{color:#59c2ff}a:hover{color:#7cc9ff}
+.kbd{padding:1px 5px;border-radius:4px;border:1px solid #2c3442;color:#bfbdb6}
+</style>
+</helmet>
+<div style="width: 1520px; height: 820px; box-sizing: border-box; padding: 48px 56px; background: #05070a; color: #bfbdb6; font-family: 'JetBrains Mono', 'JBM Nerd', ui-monospace, monospace; display: flex; flex-direction: column; gap: 30px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #d9d7cf">Panel — edge states</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #8b9099">What the panel shows when there is nothing to list or Docker can’t be reached. Tabs and quick run grey out until it can.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: flex-start">
+    <div style="flex: none; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #59c2ff">Nothing running</span>
+      <div style="position: relative; overflow: hidden; width: 440px; box-sizing: border-box; padding: 20px; background: #0f131a; border: 1px solid #1c222c; border-radius: 14px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+  <span style="flex: none; width: 46px; height: 46px; border-radius: 12px; background: #11151c; border: 1px solid #252b36; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 26px; color: #7b7a75">&#xf308;</span></span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <span style="font-size: 19px; font-weight: 700; color: #d9d7cf">Docker</span>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Nothing running</span>
+  </div>
+  
+</div>
+<div role="tablist" aria-label="Docker views" style="padding: 3px; border-radius: 10px; background: #0b0e14; border: 1px solid #1c222c; opacity: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px">
+  <button type="button" role="tab" aria-selected="true" style="height: 32px; border-radius: 7px; border: none; background: #172332; color: #59c2ff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Containers 0</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Images 12</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Volumes 7</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; opacity: 1">
+  <label for="st-empty" style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8b9099">Quick run</label>
+  <input id="st-empty" type="text" value="" placeholder="Image — type to search local images" style="height: 38px; width: 100%; box-sizing: border-box; padding: 0 12px; border-radius: 9px; border: 1px solid #2c3442; background: #0b0e14; color: #d9d7cf; font-family: inherit; font-size: 13px; outline: none">
+  <button type="button" style="width: 100%; height: 38px; box-sizing: border-box; border-radius: 9px; border: 1px solid; background: #59c2ff; border-color: #59c2ff; color: #0b0e14; font-family: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span>Run in background</button>
+  <span style="font-size: 11px; line-height: 1.5; color: #8b9099">Runs detached with --rm: the container is destroyed once it stops.</span>
+</div>
+<div style="height: 1px; background: #1c222c"></div>
+<div style="padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 14px; color: #d9d7cf">No running containers</span><span style="font-size: 12px; color: #8b9099">Start one above, or with docker compose up.</span></div>
+      </div>
+    </div>
+    <div style="flex: none; width: 40px"></div>
+    <div style="flex: none; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #f07178">Daemon unreachable</span>
+      <div style="position: relative; overflow: hidden; width: 440px; box-sizing: border-box; padding: 20px; background: #0f131a; border: 1px solid #1c222c; border-radius: 14px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+  <span style="flex: none; width: 46px; height: 46px; border-radius: 12px; background: #11151c; border: 1px solid #252b36; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 26px; color: #7b7a75">&#xf308;</span></span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <span style="font-size: 19px; font-weight: 700; color: #d9d7cf">Docker</span>
+    <span style="font-size: 12px; color: #f07178; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Daemon not reachable</span>
+  </div>
+  
+</div>
+<div role="tablist" aria-label="Docker views" style="padding: 3px; border-radius: 10px; background: #0b0e14; border: 1px solid #1c222c; opacity: 0.45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px">
+  <button type="button" role="tab" aria-selected="true" style="height: 32px; border-radius: 7px; border: none; background: #172332; color: #59c2ff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Containers –</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Images 12</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Volumes 7</button>
+</div>
+<div style="padding: 14px; border-radius: 11px; background: #1a1216; border: 1px solid #5a2f35; display: flex; flex-direction: column; gap: 10px">
+  <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d9d7cf"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #f07178">&#xf071;</span>Can’t reach the Docker daemon.</span>
+  <span style="font-size: 12px; line-height: 1.5; color: #8b9099">Start the service in a terminal, then press r to refresh.</span>
+  <code style="padding: 8px 10px; border-radius: 8px; background: #0b0e14; color: #d9d7cf; font-family: inherit; font-size: 12px">sudo systemctl start docker</code>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; opacity: 0.45">
+  <label for="st-down" style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8b9099">Quick run</label>
+  <input id="st-down" type="text" value="" placeholder="Image — type to search local images" disabled style="height: 38px; width: 100%; box-sizing: border-box; padding: 0 12px; border-radius: 9px; border: 1px solid #2c3442; background: #0b0e14; color: #d9d7cf; font-family: inherit; font-size: 13px; outline: none">
+  <button type="button" disabled style="width: 100%; height: 38px; box-sizing: border-box; border-radius: 9px; border: 1px solid; background: #11151c; border-color: #2c3442; color: #8b9099; font-family: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span>Run in background</button>
+</div>
+      </div>
+    </div>
+    <div style="flex: none; width: 40px"></div>
+    <div style="flex: none; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #f07178">No permission on the socket</span>
+      <div style="position: relative; overflow: hidden; width: 440px; box-sizing: border-box; padding: 20px; background: #0f131a; border: 1px solid #1c222c; border-radius: 14px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+  <span style="flex: none; width: 46px; height: 46px; border-radius: 12px; background: #11151c; border: 1px solid #252b36; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 26px; color: #7b7a75">&#xf308;</span></span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <span style="font-size: 19px; font-weight: 700; color: #d9d7cf">Docker</span>
+    <span style="font-size: 12px; color: #f07178; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Permission denied</span>
+  </div>
+  
+</div>
+<div role="tablist" aria-label="Docker views" style="padding: 3px; border-radius: 10px; background: #0b0e14; border: 1px solid #1c222c; opacity: 0.45; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px">
+  <button type="button" role="tab" aria-selected="true" style="height: 32px; border-radius: 7px; border: none; background: #172332; color: #59c2ff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Containers –</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Images 12</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Volumes 7</button>
+</div>
+<div style="padding: 14px; border-radius: 11px; background: #1a1216; border: 1px solid #5a2f35; display: flex; flex-direction: column; gap: 10px">
+  <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d9d7cf"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #f07178">&#xf071;</span>Your user can’t use the Docker socket.</span>
+  <span style="font-size: 12px; line-height: 1.5; color: #8b9099">Add yourself to the docker group, then log out and back in.</span>
+  <code style="padding: 8px 10px; border-radius: 8px; background: #0b0e14; color: #d9d7cf; font-family: inherit; font-size: 12px">sudo usermod -aG docker $USER</code>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; opacity: 0.45">
+  <label for="st-perm" style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8b9099">Quick run</label>
+  <input id="st-perm" type="text" value="" placeholder="Image — type to search local images" disabled style="height: 38px; width: 100%; box-sizing: border-box; padding: 0 12px; border-radius: 9px; border: 1px solid #2c3442; background: #0b0e14; color: #d9d7cf; font-family: inherit; font-size: 13px; outline: none">
+  <button type="button" disabled style="width: 100%; height: 38px; box-sizing: border-box; border-radius: 9px; border: 1px solid; background: #11151c; border-color: #2c3442; color: #8b9099; font-family: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span>Run in background</button>
+</div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1520,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

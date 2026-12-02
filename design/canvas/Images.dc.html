@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker panel — images tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+@font-face{font-family:'JBM Nerd';src:url(/_blob/e1b3f58900c7d7bea90354dacca55478) format('truetype');font-display:block}
+body{margin:0}
+a{color:#59c2ff}a:hover{color:#7cc9ff}
+.kbd{padding:1px 5px;border-radius:4px;border:1px solid #2c3442;color:#bfbdb6}
+</style>
+</helmet>
+<div style="width: 520px; height: 1000px; box-sizing: border-box; background: #05070a; color: #bfbdb6; font-family: 'JetBrains Mono', 'JBM Nerd', ui-monospace, monospace; display: flex; flex-direction: column">
+  <div style="height: 34px; padding: 0 16px; background: #0b0e14; border-bottom: 1px solid #1c222c; display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 13px">
+    <span style="position: relative; display: flex; align-items: center; height: 34px"><span style="font-family: 'JBM Nerd'; font-size: 15px; color: #59c2ff">&#xf308;</span><span style="position: absolute; top: 4px; left: 10px; min-width: 13px; height: 13px; padding: 0 3px; box-sizing: border-box; border-radius: 7px; border: 1.5px solid #0b0e14; background: #59c2ff; color: #0b0e14; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</span><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #59c2ff"></span></span>
+    <span style="font-family: 'JBM Nerd'; font-size: 14px">&#xf1eb;</span>
+    <span style="font-family: 'JBM Nerd'; font-size: 14px">&#xf028;</span>
+  </div>
+  <div style="margin: 10px 16px 0 auto">
+<div style="width: 440px; box-sizing: border-box; padding: 20px; background: #0f131a; border: 1px solid #1c222c; border-radius: 14px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+  <span style="flex: none; width: 46px; height: 46px; border-radius: 12px; background: #11151c; border: 1px solid #252b36; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 26px; color: #59c2ff">&#xf308;</span></span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <span style="font-size: 19px; font-weight: 700; color: #d9d7cf">Docker</span>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">12 images · 3.1 GB on disk</span>
+  </div>
+  
+</div>
+<div role="tablist" aria-label="Docker views" style="padding: 3px; border-radius: 10px; background: #0b0e14; border: 1px solid #1c222c; opacity: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px">
+  <button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Containers 4</button><button type="button" role="tab" aria-selected="true" style="height: 32px; border-radius: 7px; border: none; background: #172332; color: #59c2ff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Images 12</button><button type="button" role="tab" aria-selected="false" style="height: 32px; border-radius: 7px; border: none; background: transparent; color: #bfbdb6; font-family: inherit; font-size: 12px; font-weight: 400; cursor: pointer">Volumes 7</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8b9099">Local images</span>
+    <span style="flex: 1 1 auto; font-size: 11px; color: #8b9099">newest first</span>
+    <button type="button" aria-label="Filter images" aria-expanded="false" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #bfbdb6; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf0b0;</span></button>
+  </div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #141a23; border: 1px solid #59c2ff; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ubuntu:24.04</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">78 MB · 2 weeks ago · <span style="color: #aad94c">used by eager_turing</span></span>
+  </div>
+  <button type="button" aria-label="Run ubuntu:24.04 in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Used by eager_turing — stop it to remove" disabled style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 0.35; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">postgres:16-alpine</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">276 MB · 3 weeks ago · <span style="color: #aad94c">used by postgres</span></span>
+  </div>
+  <button type="button" aria-label="Run postgres:16-alpine in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Used by postgres — stop it to remove" disabled style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 0.35; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">redis:7-alpine</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">41 MB · 1 month ago · <span style="color: #aad94c">used by redis</span></span>
+  </div>
+  <button type="button" aria-label="Run redis:7-alpine in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Used by redis — stop it to remove" disabled style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 0.35; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">axllent/mailpit:latest</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">33 MB · 1 month ago · <span style="color: #aad94c">used by mailpit</span></span>
+  </div>
+  <button type="button" aria-label="Run axllent/mailpit:latest in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Used by mailpit — stop it to remove" disabled style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 0.35; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ghcr.io/acme/reporter:dev</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">212 MB · 2 months ago · <span style="color: #8b9099">unused</span></span>
+  </div>
+  <button type="button" aria-label="Run ghcr.io/acme/reporter:dev in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Remove ghcr.io/acme/reporter:dev" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #d9d7cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">node:22-bookworm</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">1.1 GB · 3 months ago · <span style="color: #8b9099">unused</span></span>
+  </div>
+  <button type="button" aria-label="Run node:22-bookworm in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Remove node:22-bookworm" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div>
+<div style="box-sizing: border-box; width: 100%; padding: 12px 12px 12px 14px; border-radius: 11px; background: #11151c; border: 1px solid #1c222c; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 13px; color: #8b9099; flex: none">&#xf1b2;</span>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 14px; font-weight: 700; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">&lt;none&gt;</span></div>
+    <span style="font-size: 12px; color: #8b9099; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">190 MB · 3 months ago · <span style="color: #8b9099">dangling</span></span>
+  </div>
+  <button type="button" aria-label="Run &lt;none&gt; in background" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #59c2ff; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf04b;</span></button><button type="button" aria-label="Remove &lt;none&gt;" style="flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #252b36; background: #0b0e14; color: #f07178; opacity: 1; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span></button>
+</div></div>
+<div style="height: 1px; background: #1c222c"></div>
+<div style="display: flex; align-items: center; gap: 12px">
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #d9d7cf">2 dangling images · 340 MB</span><span style="font-size: 11px; color: #8b9099">Untagged layers left by rebuilds.</span></div>
+  <button type="button" style="height: 32px; box-sizing: border-box; padding: 0 14px; border-radius: 9px; border: 1px solid #5a2f35; background: #1a1216; color: #f07178; opacity: 1; font-family: inherit; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><span aria-hidden="true" style="font-family: 'JBM Nerd'; line-height: 1; font-size: 11px; color: currentColor">&#xf1f8;</span>Clean up</button>
+</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #8b9099">
+      <span><span class="kbd">Enter</span> run in background</span>
+      <span><span class="kbd">d</span> remove</span>
+      <span><span class="kbd">f</span> filter</span>
+      <span><span class="kbd">1 2 3</span> tabs</span>
+      <span><span class="kbd">Esc</span> close</span>
+    </div>
+
+</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":520,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "roiz.berth",
+  "name": "Berth",
+  "version": "0.1.0",
+  "author": "MrRoiz",
+  "license": "MIT",
+  "description": "Docker containers, images and volumes in your Omarchy bar.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Berth",
+    "description": "See running Docker containers and their usage, quick-run throwaway containers, and browse images and volumes.",
+    "category": "Development",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
