@@ -41,8 +41,8 @@ container runs with `--rm`, so it's gone the moment it stops.
 
 The Images and Volumes tabs list everything on your machine, with sizes and the
 containers that use each item. Run any image in one click. Clean up dangling
-images or unused volumes in one go; OmaCabin won't remove anything a container
-still uses.
+images or unused volumes in one go: OmaCabin asks first, removes only the
+volumes it listed, and never anything a container still uses.
 
 ![The Images and Volumes tabs](media/images-and-volumes.png)
 
