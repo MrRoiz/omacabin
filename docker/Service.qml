@@ -202,9 +202,12 @@ Item {
     runAction(["docker", "image", "prune", "--force"], "notice.imagesPruned", [])
   }
 
-  // --all also removes unused named volumes, as the confirm dialog says.
-  function pruneUnusedVolumes() {
-    runAction(["docker", "volume", "prune", "--all", "--force"], "notice.volumesPruned", [])
+  // Removes exactly the volumes the user confirmed, not whatever is unused by the
+  // time docker runs: without --force, docker refuses any that came into use.
+  function removeVolumes(names) {
+    var isEveryNameValid = names.length > 0 && names.every(Model.isValidVolumeName)
+    if (!isEveryNameValid) return
+    runAction(["docker", "volume", "rm"].concat(names), "notice.volumesPruned", [])
   }
 
   function runAction(command, successKey, args) {

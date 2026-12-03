@@ -69,8 +69,9 @@ ColumnLayout {
   }
 
   function confirmCleanUp() {
-    var count = unused.length
-    confirmRequested(strings.tn("volumes.cleanUpConfirm", count).arg(count), strings.t("volumes.cleanUp"), function() { service.pruneUnusedVolumes() })
+    var names = unused.map(function(volume) { return volume.name })
+    var count = names.length
+    confirmRequested(strings.tn("volumes.cleanUpConfirm", count).arg(count), strings.t("volumes.cleanUp"), function() { service.removeVolumes(names) })
   }
 
   Component.onCompleted: if (service) service.refreshVolumes()
