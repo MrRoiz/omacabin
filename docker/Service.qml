@@ -47,6 +47,8 @@ Item {
   readonly property var totals: Model.totals(containers, stats)
   readonly property bool isRunning: runState !== "idle"
   readonly property int searchLimit: 8
+  // Docker Hub's tag list is buffered in the shell: curl stops past this size.
+  readonly property string hubMaxResponseSize: "1M"
 
   property string _pendingStartId: ""
   property string _pendingSearchTerm: ""
@@ -175,7 +177,7 @@ Item {
     searchProcess.term = term
     searchProcess.repository = tagQuery ? tagQuery.repository : ""
     searchProcess.command = tagQuery
-      ? ["curl", "--fail", "--silent", "--show-error", "--max-time", "8", Model.hubTagsUrl(tagQuery.repository, tagQuery.tagPrefix, searchLimit)]
+      ? ["curl", "--fail", "--silent", "--show-error", "--max-time", "8", "--max-filesize", hubMaxResponseSize, Model.hubTagsUrl(tagQuery.repository, tagQuery.tagPrefix, searchLimit)]
       : ["docker", "search", "--limit", String(searchLimit), "--format", "{{json .}}", term]
     searchProcess.running = true
   }
